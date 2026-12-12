@@ -1,5 +1,5 @@
-import {mountColoring} from "./coloring.mjs?v=3.3";
-import { symbol, gameIllustration, heroIllustration, lookIllustration, expression } from "./art.mjs?v=3.3";
+import {mountColoring} from "./coloring.mjs?v=3.4";
+import { symbol, gameIllustration, heroIllustration, lookIllustration, expression } from "./art.mjs?v=3.4";
 import {
   characters,
   games,
@@ -7,7 +7,7 @@ import {
   shuffle,
   question,
   wardrobe, outfit,
-} from "./catalog.mjs?v=3.3";
+} from "./catalog.mjs?v=3.4";
 import { makeDeck, start, flip, conceal, completed } from "./memory.mjs";
 const $ = (s) => document.querySelector(s),
   board = $("#board"),

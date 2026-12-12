@@ -1,4 +1,4 @@
-import { drawPortrait } from "./art.mjs?v=3.3";
+import { drawPortrait } from "./art.mjs?v=3.4";
 export const characters = ["คลาสสิก","กุหลาบ","ลาเวนเดอร์","หิมะ","สวนดอกไม้","ทอง","มรกต","ทะเล","สายรุ้ง","อัญมณี","จันทรา","พาสเทล","คิงคองในป่าใหญ่","ดรัมเมเยอร์กีฬาสี","ซานต้าครอส","ชุดไทยลอยกระทง"].map((name,id)=>({id,name,color:"#a88acb",hair:"#44334e"}));
 export const games = [
   ["memory", "สมบัติจับคู่", "ฝึกความจำ", "✦"],

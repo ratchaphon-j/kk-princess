@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KK Princess V3.3 — Visual QA</title>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KK Princess V3.4 — Visual QA</title>
 <style>body{font:16px system-ui,sans-serif;background:#f8f2f5;color:#503447;margin:0;padding:16px}h1{font-size:24px;margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}.theme{background:white;border:1px solid #ddc9d4;border-radius:10px;padding:10px}.theme h2{font-size:15px;margin:0 0 8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair > svg{width:100%;height:auto;display:block;border:1px solid #e3d6dc;border-radius:6px}button{font:inherit;padding:8px}a{color:#9b4270}</style></head>
-<body><h1>KK Princess V3.3 — ตรวจภาพ 16 ธีม</h1><p>ชุดสี / ภาพระบายสี ชุดแยกเลเยอร์ / ลายเส้นจากต้นแบบ · <a href="./">กลับหน้าเกม</a></p><div class="grid" id="gallery"></div>
+<body><h1>KK Princess V3.4 — ตรวจภาพ 16 ธีม</h1><p>ชุดสี / ภาพระบายสี ชุดแยกเลเยอร์ / ลายเส้น Vector วาดใหม่ · <a href="./">กลับหน้าเกม</a></p><div class="grid" id="gallery"></div>
 <script type="module">
-import {characters,outfit,portrait} from "./catalog.mjs?v=3.3";
-import {coloringSvg} from "./art.mjs?v=3.3";
+import {characters,outfit,portrait} from "./catalog.mjs?v=3.4";
+import {coloringSvg} from "./art.mjs?v=3.4";
 for(const c of characters){const section=document.createElement("section");section.className="theme";section.dataset.theme=String(c.id);const title=document.createElement("h2");title.textContent=(c.id+1)+". "+c.name;const pair=document.createElement("div");pair.className="pair";pair.innerHTML=portrait(c)+coloringSvg(c.id);section.append(title,pair);document.querySelector("#gallery").append(section)}
 document.body.dataset.ready="true";
 </script></body></html>
