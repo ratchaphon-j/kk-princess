@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+private-assets/
+*.pem
+*.p12
+*-service-account.json
+playwright-report/
+test-results/
