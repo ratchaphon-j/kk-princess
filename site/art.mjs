@@ -8,7 +8,7 @@ const svg=(content,viewBox='0 0 420 640',label='')=>'<svg xmlns="http://www.w3.o
 const webp=(uri,w=420,h=640,extra='')=>'<image href="'+uri+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" '+extra+'/>';
 const group=(layer,inner)=>'<g data-layer="'+layer+'">'+inner+'</g>';
 const clamp=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
-const crop=(key,x,y,w,h)=>'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+x+' '+y+' '+w+' '+h+'" overflow="hidden">'+webp(assets[key])+'</svg>';
+const crop=(key,id)=>'<g clip-path="url(#'+id+')">'+webp(assets[key])+'</g>';
 const headArt=[0,1,2,3,4,null,6,7,8,9,0,0,0,1,0,0,0,1];
 const headHue={10:220,11:175,12:115,13:310,14:225,15:295,16:165,17:300};
 function crown(h){
@@ -20,10 +20,10 @@ function crown(h){
 }
 export function drawPortrait(c,o={}){
  const dress=clamp(o.dress,16),skin=clamp(o.skin,4),style=clamp(o.style,5),hair=clamp(o.hair,5),head=clamp(o.head,18),neck=clamp(o.necklace,5),shoe=clamp(o.shoes,9),scene=clamp(o.scene,9);
- const defs='<defs><clipPath id="kk-body-33"><path d="M166 186H254V226H166Z M124 246L164 246L164 273L120 355L79 387L62 384L68 360L100 323Z M296 246L256 246L256 273L300 355L341 387L358 384L352 360L320 323Z M131 417H289V555H131Z"/></clipPath></defs>';
+ const defs='<defs><clipPath id="kk-body-33"><path d="M166 186H254V226H166Z M124 246L164 246L164 273L120 355L79 387L62 384L68 360L100 323Z M296 246L256 246L256 273L300 355L341 387L358 384L352 360L320 323Z M131 417H289V555H131Z"/></clipPath><clipPath id="kk-head-33"><rect x="100" y="0" width="220" height="205"/></clipPath><clipPath id="kk-face-33"><rect x="149" y="86" width="124" height="119"/></clipPath><clipPath id="kk-hair-33"><rect x="74" y="0" width="272" height="224"/></clipPath></defs>';
  // The stored base-face PNG contains an entire doll. Crop before compositing.
- const face=style===0?crop('default-head-'+skin+(hair?'-'+hair:''),100,0,220,205):crop('face-'+skin,149,86,124,119);
- const front=style===0?'':crop('hair-'+style+'-'+hair,74,0,272,224);
+ const face=style===0?crop('default-head-'+skin+(hair?'-'+hair:''),'kk-head-33'):crop('face-'+skin,'kk-face-33');
+ const front=style===0?'':crop('hair-'+style+'-'+hair,'kk-hair-33');
  const body='<g clip-path="url(#kk-body-33)">'+webp(assets['body-'+skin])+'</g>';
  const necklace=neck===4?'':'<g transform="translate(50 43) scale(.76)">'+webp(assets['neck-'+neck])+'</g>';
  return svg(defs+group('scene',webp(assets['scene-'+scene]))+group('hair-back','')+
