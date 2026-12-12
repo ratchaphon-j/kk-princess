@@ -1,34 +1,14 @@
-import { drawPortrait } from "./art.mjs";
-export const characters = [
-  "คลาสสิก","กุหลาบ","ลาเวนเดอร์","หิมะ","สวนดอกไม้","ทอง","เวทมนตร์","พาสเทล","จันทรา","มรกต","อัญมณี","สายรุ้ง",
-].map((name, id) => ({
-  id,
-  name,
-  color: [
-    "#a88acb",
-    "#e69eb7",
-    "#79bccc",
-    "#e9bd68",
-    "#9cbd94",
-    "#b1d1e2",
-    "#dc9b75",
-    "#ba99cd",
-    "#8d9fd3",
-    "#ecbaa3",
-    "#86bdb0",
-    "#c4acd2",
-  ][id],
-  hair: ["#44334e", "#885137", "#273b56", "#a47746"][id % 4],
-}));
+import { drawPortrait } from "./art.mjs?v=3.1";
+export const characters = ["คลาสสิก","กุหลาบ","ลาเวนเดอร์","หิมะ","สวนดอกไม้","ทอง","ไข่มุกทอง","ทะเล","สายรุ้ง","ทับทิม","จันทรา","ประกายเงิน","คิงคองในป่าใหญ่","ดรัมเมเยอร์กีฬาสี","ซานต้าครอส","ชุดไทยลอยกระทง"].map((name,id)=>({id,name,color:"#a88acb",hair:"#44334e"}));
 export const games = [
   ["memory", "สมบัติจับคู่", "ฝึกความจำ", "✦"],
   ["count", "นับดาวบนฟ้า", "เรียนรู้ตัวเลข", "★"],
-  ["math", "ร้านขนมบวกลบ", "คิดคำนวณ", "＋"],
+  ["math", "ร้านขนมนับรวม", "คิดคำนวณ", "＋"],
   ["pattern", "สร้อยสายรุ้ง", "รู้จักแบบแผน", "◈"],
   ["odd", "นักสืบดอกไม้", "สังเกตสิ่งรอบตัว", "❀"],
   ["sequence", "ทำนองวิเศษ", "จำลำดับ", "♫"],
   ["order", "บันไดดวงดาว", "เรียงตัวเลข", "↗"],
-  ["maze", "ทางกลับปราสาท", "วางแผน", "♜"],
+  ["color", "สมุดระบายสีเจ้าหญิง", "ศิลปะและจินตนาการ", "✿"],
   ["catch", "สวนดาวตก", "ฝึกการตอบสนอง", "☄"],
   ["dress", "ห้องแต่งตัว", "สร้างสรรค์", "♕"],
 ].map(([id, name, skill, icon]) => ({ id, name, skill, icon }));
@@ -36,14 +16,14 @@ export const games = [
 export const wardrobe={
  style:{label:"ทรงผม",values:["หน้าม้า","มวยผม","แกละ","ผมเปีย","ผมลอน"]},
  hair:{label:"สีผม",values:["ดำ","น้ำตาล","ทอง","แดง","ม่วง"]},
- head:{label:"เครื่องประดับหัว",values:["มงกุฎ","โบแดง","ดอกไม้","หมวก","หูกระต่าย","ไม่ใส่"]},
- dress:{label:"ชุดเจ้าหญิง",values:["คลาสสิก","กุหลาบ","ลาเวนเดอร์","หิมะ","สวนดอกไม้","ทอง","เวทมนตร์","พาสเทล","จันทรา","มรกต","อัญมณี","สายรุ้ง"]},
+ head:{label:"เครื่องประดับหัว",values:["มงกุฎ","โบแดง","ดอกไม้","หมวก","หูกระต่าย","ไม่ใส่","หมวกคิงคอง","หมวกดรัมเมเยอร์","หมวกซานต้า","ดอกไม้ไทย"]},
+ dress:{label:"ชุดเจ้าหญิงและแฟนซี",values:characters.map(c=>c.name)},
  necklace:{label:"สร้อยคอ",values:["มุก","หัวใจ","คริสตัล","ผีเสื้อ","ไม่ใส่"]},
- shoes:{label:"รองเท้า",values:["แดง","ทอง","ชมพู","ขาว","น้ำเงิน"]},
- scene:{label:"ฉากหลัง",values:["ระเบียงปราสาท","ห้องบอลรูม","ป่าวิเศษ","สวนดอกไม้","ราตรี"]},
+ shoes:{label:"รองเท้า",values:["แดง","ทอง","ชมพู","ขาว","น้ำเงิน","บูทคิงคอง","บูทดรัมเมเยอร์","รองเท้าซานต้า","รองเท้าไทย"]},
+ scene:{label:"ฉากหลัง",values:["ระเบียงปราสาท","ห้องบอลรูม","ป่าวิเศษ","สวนดอกไม้","ราตรี","ป่าใหญ่","สนามกีฬาสี","คริสต์มาส","ลอยกระทง"]},
  skin:{label:"สีผิว",values:["ตามภาพ","โทนอุ่น","โทนเข้ม","โทนอ่อน"]}
 };
-export function outfit(c){return {style:0,hair:0,head:c.id===0?1:c.id%4,dress:c.id,necklace:1,shoes:c.id%5,scene:c.id%5,skin:0}}
+export function outfit(c){const i=c.id;return {style:0,hair:0,head:i>=12?6+i-12:i%5,dress:i,necklace:i===12||i===14?4:1,shoes:i>=12?5+i-12:i%5,scene:i>=12?5+i-12:i%5,skin:0}}
 export function portrait(c,opts={}) { return drawPortrait(c,{...outfit(c),...opts}); }
 export function shuffle(a) {
   const b = [...a];
@@ -62,11 +42,8 @@ export function question(mode, round = 0, random = Math.random) {
     choices = [answer, answer === 5 ? 3 : answer + 1, answer === 1 ? 3 : answer - 1];
   } else if (mode === "math") {
     const a = 1 + Math.floor(random()*3), b = 1 + Math.floor(random()*2);
-    answer = round % 2 ? Math.abs(a - b) : a + b;
-    prompt =
-      round % 2
-        ? Math.max(a, b) + " − " + Math.min(a, b) + " = ?"
-        : a + " + " + b + " = ?";
+    answer = a + b;
+    prompt = a + " + " + b + " = ?";
     choices = [answer, answer + 1, answer === 0 ? 2 : answer - 1];
   } else {
     const s = ["🌸", "💎", "🌙"],
@@ -76,10 +53,4 @@ export function question(mode, round = 0, random = Math.random) {
     choices = [...s];
   }
   return { answer, prompt, choices: shuffle(choices) };
-}
-export const maze = ["#####","#S..#","###.#","#..G#","#####"];
-export function move(p, dx, dy) {
-  const x = p.x + dx,
-    y = p.y + dy;
-  return maze[y]?.[x] && maze[y][x] !== "#" ? { x, y } : p;
 }

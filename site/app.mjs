@@ -1,13 +1,13 @@
-import { symbol, gameIllustration, heroIllustration, expression } from "./art.mjs";
+import {mountColoring} from "./coloring.mjs?v=3.1";
+import { symbol, gameIllustration, heroIllustration, expression } from "./art.mjs?v=3.1";
 import {
   characters,
   games,
   portrait,
   shuffle,
   question,
-  maze,
-  move, wardrobe, outfit,
-} from "./catalog.mjs";
+  wardrobe, outfit,
+} from "./catalog.mjs?v=3.1";
 import { makeDeck, start, flip, conceal, completed } from "./memory.mjs";
 const $ = (s) => document.querySelector(s),
   board = $("#board"),
@@ -22,7 +22,6 @@ let selected = 0,
   state,
   locked = false,
   won = false,
-  pos,
   sequence,
   inputIndex = 0,
   dressState, dressHistory=[], dressCategory = 'dress';
@@ -88,6 +87,7 @@ characters.forEach((c) => {
 });
 select(0);
 $("#dress-shortcut").onclick=()=>open("dress");
+$("#color-shortcut").onclick=()=>open("color");
 const nick=$("#nickname");try{nick.value=localStorage.getItem("kk-nickname")||""}catch{}function greet(){$("#greeting").textContent=nick.value.trim()?"สวัสดี "+nick.value.trim():"สวัสดี เจ้าหญิงน้อย";}nick.oninput=()=>{try{localStorage.setItem("kk-nickname",nick.value.trim())}catch{}greet()};greet();
 games.forEach((g, i) => {
   const b = button("", () => open(g.id), "game-card");
@@ -134,15 +134,15 @@ const help = {
   odd: "แตะดอกไม้ที่แตกต่างจากเพื่อน",
   sequence: "ดูแสงให้จบ แล้วแตะตามลำดับ",
   order: "แตะตัวเลขจากน้อยไปมาก",
-  maze: "ใช้ปุ่มลูกศรพาเจ้าหญิงไปถึงปราสาท",
+  color: "เลือกภาพและสี แล้วแตะเติมสีหรือใช้พู่กัน ระบายได้ตามใจ",
   catch: "แตะดาวให้ครบ 5 ดวง ไม่จำกัดเวลา",
-  dress: "แต่งตัวได้ 8 หมวด ไม่มีคำตอบผิด",
+  dress: "เลือกชุดแล้วหมวก รองเท้า และฉากจะเข้าชุดกัน เปลี่ยนแยกได้ทั้ง 8 หมวด",
 };
 function open(id) {
   mode = id;
   $("#play-title").textContent = games.find((g) => g.id === id).name;
   $("#help").textContent = help[id];
-  dialog.classList.toggle("wide-dress",id==="dress"); dialog.showModal();
+  dialog.classList.toggle("wide-dress",id==="dress"||id==="color"); dialog.showModal();
   reset();
 }
 function reset() {
@@ -231,7 +231,7 @@ function render() {
     $("#progress").textContent = "เรียงตัวเลข 1 ถึง 5";
   }
   if (mode === "sequence") {
-    sequence = Array.from({ length: 2 + (round === 2 ? 1 : 0) }, () =>
+    sequence = Array.from({ length: 2 }, () =>
       Math.floor(Math.random() * 4),
     );
     inputIndex = 0;
@@ -266,11 +266,7 @@ function render() {
     );
     showSequence();
   }
-  if (mode === "maze") {
-    pos = { x: 1, y: 1 };
-    drawMaze();
-    $("#progress").textContent = "ค้นหาทางไปปราสาท ♜";
-  }
+  if (mode === "color") { $("#progress").textContent="ระบายสีได้ 16 ภาพ · 24 สี"; mountColoring(board,characters,selected,{say,onSave:()=>{if(!won){won=true;total+=5;save();tone()}}}); }
   if (mode === "catch") {
     inputIndex = 0;
     board.className = "catch-board";
@@ -362,52 +358,6 @@ function showSequence() {
     600 + sequence.length * 750,
   );
 }
-function step(dx, dy) {
-  if (won || mode !== "maze") return;
-  pos = move(pos, dx, dy);
-  drawMaze();
-  if (maze[pos.y][pos.x] === "G") finish();
-}
-function drawMaze() {
-  board.replaceChildren();
-  const grid = document.createElement("div");
-  grid.className = "maze";
-  maze.forEach((row, y) =>
-    [...row].forEach((cell, x) => {
-      const s = document.createElement("span");
-      s.className = cell === "#" ? "wall" : "path";
-      s.innerHTML = pos.x===x&&pos.y===y?portrait(characters[selected]):cell==="G"?symbol("castle"):cell==="#"?symbol("pink"):"";
-      grid.append(s);
-    }),
-  );
-  grid.setAttribute(
-    "aria-label",
-    "เจ้าหญิงแถว " + pos.y + " คอลัมน์ " + pos.x + " ปราสาทแถว 3 คอลัมน์ 3",
-  );
-  board.append(grid);
-  const controls = document.createElement("div");
-  controls.className = "directions";
-  [
-    ["←", -1, 0],
-    ["↑", 0, -1],
-    ["↓", 0, 1],
-    ["→", 1, 0],
-  ].forEach(([t, x, y]) => controls.append(button(t, () => step(x, y))));
-  board.append(controls);
-}
-document.addEventListener("keydown", (e) => {
-  if (!dialog.open || mode !== "maze") return;
-  const d = {
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowUp: [0, -1],
-    ArrowDown: [0, 1],
-  }[e.key];
-  if (d) {
-    e.preventDefault();
-    step(...d);
-  }
-});
 
 function drawDress(){
  board.className="dress-studio";board.replaceChildren();
@@ -417,8 +367,8 @@ function drawDress(){
  for(const [key,group] of Object.entries(wardrobe)){const b=button(group.label,()=>{dressCategory=key;drawDress()},"wardrobe-tab");b.setAttribute("aria-pressed",String(dressCategory===key));tabs.append(b)}
  panel.append(tabs);
  const options=document.createElement("div");options.className="wardrobe-options";
- wardrobe[dressCategory].values.forEach((name,i)=>{const b=button("",()=>{if(dressState[dressCategory]!==i){dressHistory.push({...dressState});dressState={...dressState,[dressCategory]:i};drawDress()}},"wardrobe-option");b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",String(dressState[dressCategory]===i));b.innerHTML=portrait(characters[selected],{...dressState,[dressCategory]:i})+"<span>"+name+"</span>";options.append(b)});
+ wardrobe[dressCategory].values.forEach((name,i)=>{const b=button("",()=>{if(dressState[dressCategory]!==i){dressHistory.push({...dressState});dressState={...dressState,[dressCategory]:i};if(dressCategory==="dress"){const fit=outfit(characters[i]);Object.assign(dressState,{head:fit.head,shoes:fit.shoes,scene:fit.scene,necklace:fit.necklace})}drawDress()}},"wardrobe-option");b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",String(dressState[dressCategory]===i));const next={...dressState,[dressCategory]:i};if(dressCategory==="dress"){const fit=outfit(characters[i]);Object.assign(next,{head:fit.head,shoes:fit.shoes,scene:fit.scene,necklace:fit.necklace});}b.innerHTML=portrait(characters[selected],next)+"<span>"+name+"</span>";options.append(b)});
  panel.append(options);
  const actions=document.createElement("div");actions.className="dress-actions";
- const undo=button("ย้อนกลับ",()=>{if(dressHistory.length){dressState=dressHistory.pop();drawDress()}});undo.disabled=!dressHistory.length;actions.append(undo,button("สุ่มชุดวิเศษ",()=>{dressHistory.push({...dressState});for(const [k,g] of Object.entries(wardrobe))dressState[k]=Math.floor(Math.random()*g.values.length);drawDress()}),button("บันทึกชุดสวย",()=>{const url=URL.createObjectURL(new Blob([portrait(characters[selected],dressState)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="kk-princess-style.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say("สวยมาก! บันทึกชุดแล้ว");if(!won){won=true;total+=5;save();tone()}},"primary"));panel.append(actions);board.append(preview,panel);
+ const undo=button("ย้อนกลับ",()=>{if(dressHistory.length){dressState=dressHistory.pop();drawDress()}});undo.disabled=!dressHistory.length;actions.append(undo,button("สุ่มชุดวิเศษ",()=>{dressHistory.push({...dressState});const id=Math.floor(Math.random()*characters.length);dressState=outfit(characters[id]);dressState.style=Math.floor(Math.random()*wardrobe.style.values.length);dressState.hair=Math.floor(Math.random()*wardrobe.hair.values.length);drawDress()}),button("บันทึกชุดสวย",()=>{const url=URL.createObjectURL(new Blob([portrait(characters[selected],dressState)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="kk-princess-style.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say("สวยมาก! บันทึกชุดแล้ว");if(!won){won=true;total+=5;save();tone()}},"primary"));panel.append(actions);board.append(preview,panel);
 }
