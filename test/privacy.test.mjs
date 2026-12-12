@@ -21,9 +21,9 @@ function reviewSource(source, isAssetPack=false, expected=Object.keys(assets).le
 test("publish artifact contains only reviewed static files and no remote services or secrets", async () => {
   const files = await readdir("site");
   assert.deepEqual(files.sort(), [
-    "app.mjs","art.mjs","assets-pack.mjs","catalog.mjs","coloring-art.mjs","coloring.mjs","index.html","reference-assets.mjs","style.css","visual-qa.html","wardrobe-vector.mjs",
+    "app.mjs","art.mjs","assets-pack.mjs","catalog.mjs","coloring-art.mjs","coloring.mjs","index.html","reference-assets.mjs","reference-scenes.mjs","style.css","visual-qa.html","wardrobe-vector.mjs",
   ]);
-  for (const file of files) reviewSource(await readFile("site/"+file,"utf8"),file==="assets-pack.mjs"||file==="reference-assets.mjs",file==="reference-assets.mjs"?48:Object.keys(assets).length);
+  for (const file of files) reviewSource(await readFile("site/"+file,"utf8"),file==="assets-pack.mjs"||file==="reference-assets.mjs"||file==="reference-scenes.mjs",file==="reference-assets.mjs"?48:file==="reference-scenes.mjs"?16:Object.keys(assets).length);
 });
 test("privacy check still rejects credentials outside image payloads and invalid image payloads",()=>{
   assert.throws(()=>reviewSource("const credential = 'ghp_"+"a".repeat(36)+"';"));

@@ -1,3 +1,4 @@
+import {referenceScenes} from './reference-scenes.mjs?v=3.3';
 import {referenceDresses,referenceColoring,referenceLooks} from './reference-assets.mjs?v=3.3';
 import {assets} from './assets-pack.mjs?v=3.1';
 const safe=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
@@ -19,16 +20,21 @@ function crown(h){
  return '<g transform="'+transform+'">'+webp(assets['head-'+key],420,640,hue===undefined?'':'style="filter:hue-rotate('+hue+'deg)"')+'</g>';
 }
 export function drawPortrait(c,o={}){
- const dress=clamp(o.dress,16),skin=clamp(o.skin,4),style=clamp(o.style,5),hair=clamp(o.hair,5),head=clamp(o.head,18),neck=clamp(o.necklace,5),shoe=clamp(o.shoes,9),scene=clamp(o.scene,9);
- const defs='<defs><clipPath id="kk-body-33"><path d="M166 186H254V226H166Z M124 246L164 246L164 273L120 355L79 387L62 384L68 360L100 323Z M296 246L256 246L256 273L300 355L341 387L358 384L352 360L320 323Z M131 417H289V555H131Z"/></clipPath><clipPath id="kk-head-33"><rect x="100" y="0" width="220" height="205"/></clipPath><clipPath id="kk-face-33"><rect x="149" y="86" width="124" height="119"/></clipPath><clipPath id="kk-hair-33"><rect x="74" y="0" width="272" height="224"/></clipPath></defs>';
+ const dress=clamp(o.dress,16),skin=clamp(o.skin,4),style=clamp(o.style,5),hair=clamp(o.hair,5),head=clamp(o.head,18),neck=clamp(o.necklace,5),shoe=clamp(o.shoes,9),scene=clamp(o.scene,17);
+ const defs='<defs><clipPath id="kk-body-33"><path d="M166 186H254V226H166Z M124 246L164 246L164 273L120 355L79 387L62 384L68 360L100 323Z M296 246L256 246L256 273L300 355L341 387L358 384L352 360L320 323Z M131 417H289V564H131Z"/></clipPath><clipPath id="kk-head-33"><rect x="100" y="0" width="220" height="205"/></clipPath><clipPath id="kk-face-33"><rect x="149" y="86" width="124" height="119"/></clipPath><clipPath id="kk-hair-33"><rect x="74" y="0" width="272" height="224"/></clipPath><clipPath id="kk-shoes-33"><rect x="120" y="548" width="180" height="47"/></clipPath><clipPath id="kk-arms-33"><path d="M118 285L157 285L139 327L111 356L79 387L61 384L72 357L98 326Z M302 285L263 285L281 327L309 356L341 387L359 384L348 357L322 326Z"/></clipPath></defs>';
  // The stored base-face PNG contains an entire doll. Crop before compositing.
  const face=style===0?crop('default-head-'+skin+(hair?'-'+hair:''),'kk-head-33'):crop('face-'+skin,'kk-face-33');
  const front=style===0?'':crop('hair-'+style+'-'+hair,'kk-hair-33');
  const body='<g clip-path="url(#kk-body-33)">'+webp(assets['body-'+skin])+'</g>';
+ const sceneMap=[null,0,7,4,10,12,13,14,15,1,2,3,5,6,8,9,11];
+ const background=sceneMap[scene]===null?assets['scene-0']:referenceScenes[sceneMap[scene]];
+ const shoeFilter=['hue-rotate(-42deg) saturate(2)','none','hue-rotate(-76deg) saturate(1.4)','grayscale(.9) brightness(1.15)','hue-rotate(165deg) saturate(1.8)'][shoe];
+ const feet=shoe<5?'<g clip-path="url(#kk-shoes-33)">'+webp(assets['body-'+skin],420,640,'style="filter:'+shoeFilter+'"')+'</g>':webp(assets['shoes-'+shoe]);
+ const hands='<g clip-path="url(#kk-arms-33)">'+webp(assets['body-'+skin])+'</g>';
  const necklace=neck===4?'':'<g transform="translate(50 43) scale(.76)">'+webp(assets['neck-'+neck])+'</g>';
- return svg(defs+group('scene',webp(assets['scene-'+scene]))+group('hair-back','')+
- group('skin',body)+group('shoes',webp(assets['shoes-'+shoe]))+
- group('dress',webp(referenceDresses[dress]))+group('face',face)+
+ return svg(defs+group('scene',webp(background))+group('hair-back','')+
+ group('skin',body)+group('shoes',feet)+
+ group('dress',webp(referenceDresses[dress])+hands)+group('face',face)+
  group('hair-front',front)+group('necklace',necklace)+group('head',crown(head)),
  '0 0 420 640',c.name);
 }
