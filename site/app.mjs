@@ -1,5 +1,5 @@
-import {mountColoring} from "./coloring.mjs?v=3.2";
-import { symbol, gameIllustration, heroIllustration, expression } from "./art.mjs?v=3.2";
+import {mountColoring} from "./coloring.mjs?v=3.3";
+import { symbol, gameIllustration, heroIllustration, lookIllustration, expression } from "./art.mjs?v=3.3";
 import {
   characters,
   games,
@@ -7,7 +7,7 @@ import {
   shuffle,
   question,
   wardrobe, outfit,
-} from "./catalog.mjs?v=3.2";
+} from "./catalog.mjs?v=3.3";
 import { makeDeck, start, flip, conceal, completed } from "./memory.mjs";
 const $ = (s) => document.querySelector(s),
   board = $("#board"),
@@ -73,7 +73,7 @@ function button(label, fn, cls = "choice") {
 }
 function select(id) {
   selected = id;
-  $("#hero-princess").innerHTML = id===0 ? heroIllustration() : portrait(characters[id]);
+  $("#hero-princess").innerHTML = id===0 ? heroIllustration() : lookIllustration(id);
   $("#selected-name").textContent = "เจ้าหญิง" + characters[id].name;
   [...$("#characters").children].forEach((b, i) =>
     b.setAttribute("aria-pressed", String(i === id)),
@@ -81,7 +81,7 @@ function select(id) {
 }
 characters.forEach((c) => {
   const b = button("", () => select(c.id), "character");
-  b.innerHTML = portrait(c) + "<strong>" + c.name + "</strong>";
+  b.innerHTML = lookIllustration(c.id) + "<strong>" + c.name + "</strong>";
   b.setAttribute("aria-label", "เลือกเจ้าหญิง" + c.name);
   $("#characters").append(b);
 });
@@ -326,7 +326,7 @@ function memory() {
       },
       "memory-card" + (visible ? " revealed" : ""),
     );
-    b.innerHTML = visible ? portrait(characters[id])+"<small>"+characters[id].name+"</small>" : symbol("memory");
+    b.innerHTML = visible ? lookIllustration(id)+"<small>"+characters[id].name+"</small>" : symbol("memory");
     b.setAttribute(
       "aria-label",
       "ไพ่ " + (i + 1) + (visible ? " " + characters[id].name : ""),
