@@ -6,6 +6,7 @@ test("publish artifact contains only reviewed static files and no remote service
   assert.deepEqual(files.sort(), [
     "app.mjs",
     "art.mjs",
+    "assets-pack.mjs",
     "catalog.mjs",
     "index.html",
     "style.css",

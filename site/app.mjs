@@ -1,4 +1,4 @@
-import { symbol, gameIllustration } from "./art.mjs";
+import { symbol, gameIllustration, heroIllustration, expression } from "./art.mjs";
 import {
   characters,
   games,
@@ -25,7 +25,7 @@ let selected = 0,
   pos,
   sequence,
   inputIndex = 0,
-  dressState, dressCategory = 'dress';
+  dressState, dressHistory=[], dressCategory = 'dress';
 try {
   total = Math.min(
     999999,
@@ -74,7 +74,7 @@ function button(label, fn, cls = "choice") {
 }
 function select(id) {
   selected = id;
-  $("#hero-princess").innerHTML = portrait(characters[id]);
+  $("#hero-princess").innerHTML = id===0 ? heroIllustration() : portrait(characters[id]);
   $("#selected-name").textContent = "เจ้าหญิง" + characters[id].name;
   [...$("#characters").children].forEach((b, i) =>
     b.setAttribute("aria-pressed", String(i === id)),
@@ -123,6 +123,7 @@ function finish() {
   save();
   tone();
   say("ยอดเยี่ยม! ได้รับ 5 ดาว ★ เล่นอีกครั้งหรือเลือกการผจญภัยใหม่ได้เลย");
+  const reward=document.createElement("div");reward.className="reward-picture";reward.innerHTML=expression(7);board.append(reward);
   board.append(button("เล่นอีกครั้ง ↻", reset, "primary replay"));
 }
 const help = {
@@ -297,7 +298,7 @@ function render() {
     locate();
   }
   if (mode === "dress") {
-    dressState = outfit(characters[selected]);
+    dressHistory=[]; dressState = outfit(characters[selected]);
     dressCategory = 'dress';
     drawDress();
     $("#progress").textContent = "สร้างสรรค์สไตล์ของตัวเอง";
@@ -416,8 +417,8 @@ function drawDress(){
  for(const [key,group] of Object.entries(wardrobe)){const b=button(group.label,()=>{dressCategory=key;drawDress()},"wardrobe-tab");b.setAttribute("aria-pressed",String(dressCategory===key));tabs.append(b)}
  panel.append(tabs);
  const options=document.createElement("div");options.className="wardrobe-options";
- wardrobe[dressCategory].values.forEach((name,i)=>{const b=button("",()=>{dressState={...dressState,[dressCategory]:i};drawDress()},"wardrobe-option");b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",String(dressState[dressCategory]===i));b.innerHTML=portrait(characters[selected],{...dressState,[dressCategory]:i})+"<span>"+name+"</span>";options.append(b)});
+ wardrobe[dressCategory].values.forEach((name,i)=>{const b=button("",()=>{if(dressState[dressCategory]!==i){dressHistory.push({...dressState});dressState={...dressState,[dressCategory]:i};drawDress()}},"wardrobe-option");b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",String(dressState[dressCategory]===i));b.innerHTML=portrait(characters[selected],{...dressState,[dressCategory]:i})+"<span>"+name+"</span>";options.append(b)});
  panel.append(options);
  const actions=document.createElement("div");actions.className="dress-actions";
- actions.append(button("สุ่มชุดวิเศษ",()=>{for(const [k,g] of Object.entries(wardrobe))dressState[k]=Math.floor(Math.random()*g.values.length);drawDress()}),button("บันทึกชุดสวย",()=>{const url=URL.createObjectURL(new Blob([portrait(characters[selected],dressState)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="kk-princess-style.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say("สวยมาก! บันทึกชุดแล้ว");if(!won){won=true;total+=5;save();tone()}},"primary"));panel.append(actions);board.append(preview,panel);
+ const undo=button("ย้อนกลับ",()=>{if(dressHistory.length){dressState=dressHistory.pop();drawDress()}});undo.disabled=!dressHistory.length;actions.append(undo,button("สุ่มชุดวิเศษ",()=>{dressHistory.push({...dressState});for(const [k,g] of Object.entries(wardrobe))dressState[k]=Math.floor(Math.random()*g.values.length);drawDress()}),button("บันทึกชุดสวย",()=>{const url=URL.createObjectURL(new Blob([portrait(characters[selected],dressState)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="kk-princess-style.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say("สวยมาก! บันทึกชุดแล้ว");if(!won){won=true;total+=5;save();tone()}},"primary"));panel.append(actions);board.append(preview,panel);
 }
