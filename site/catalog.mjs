@@ -1,4 +1,4 @@
-import { drawPortrait } from "./art.mjs?v=3.1";
+import { drawPortrait } from "./art.mjs?v=3.2";
 export const characters = ["คลาสสิก","กุหลาบ","ลาเวนเดอร์","หิมะ","สวนดอกไม้","ทอง","ไข่มุกทอง","ทะเล","สายรุ้ง","ทับทิม","จันทรา","ประกายเงิน","คิงคองในป่าใหญ่","ดรัมเมเยอร์กีฬาสี","ซานต้าครอส","ชุดไทยลอยกระทง"].map((name,id)=>({id,name,color:"#a88acb",hair:"#44334e"}));
 export const games = [
   ["memory", "สมบัติจับคู่", "ฝึกความจำ", "✦"],
@@ -20,10 +20,18 @@ export const wardrobe={
  dress:{label:"ชุดเจ้าหญิงและแฟนซี",values:characters.map(c=>c.name)},
  necklace:{label:"สร้อยคอ",values:["มุก","หัวใจ","คริสตัล","ผีเสื้อ","ไม่ใส่"]},
  shoes:{label:"รองเท้า",values:["แดง","ทอง","ชมพู","ขาว","น้ำเงิน","บูทคิงคอง","บูทดรัมเมเยอร์","รองเท้าซานต้า","รองเท้าไทย"]},
- scene:{label:"ฉากหลัง",values:["ระเบียงปราสาท","ห้องบอลรูม","ป่าวิเศษ","สวนดอกไม้","ราตรี","ป่าใหญ่","สนามกีฬาสี","คริสต์มาส","ลอยกระทง"]},
+ scene:{label:"ฉากหลัง",values:["ระเบียงปราสาท","ห้องบอลรูม","โลกใต้ทะเล","สวนดอกไม้","ราตรี","ป่าใหญ่","สนามกีฬาสี","คริสต์มาส","ลอยกระทง"]},
  skin:{label:"สีผิว",values:["ตามภาพ","โทนอุ่น","โทนเข้ม","โทนอ่อน"]}
 };
-export function outfit(c){const i=c.id;return {style:0,hair:0,head:i>=12?6+i-12:i%5,dress:i,necklace:i===12||i===14?4:1,shoes:i>=12?5+i-12:i%5,scene:i>=12?5+i-12:i%5,skin:0}}
+// Explicit theme presets; indexes refer to existing wardrobe assets.
+// Keep IDs stable for saved selections and existing tests.
+export const themePresets = [
+ [1,1,0,0], [2,1,2,3], [0,2,2,3], [0,2,3,4],
+ [2,3,2,3], [0,1,1,1], [0,0,1,1], [2,2,4,2],
+ [1,3,2,3], [2,1,0,1], [0,2,4,4], [0,0,3,1],
+ [6,4,5,5], [7,2,6,6], [8,4,7,7], [9,1,8,8],
+];
+export function outfit(c){const i=c.id;const [head,necklace,shoes,scene]=themePresets[i];return {style:0,hair:0,head,dress:i,necklace,shoes,scene,skin:0}}
 export function portrait(c,opts={}) { return drawPortrait(c,{...outfit(c),...opts}); }
 export function shuffle(a) {
   const b = [...a];

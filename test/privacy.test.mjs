@@ -21,7 +21,7 @@ function reviewSource(source, isAssetPack=false) {
 test("publish artifact contains only reviewed static files and no remote services or secrets", async () => {
   const files = await readdir("site");
   assert.deepEqual(files.sort(), [
-    "app.mjs","art.mjs","assets-pack.mjs","catalog.mjs","coloring.mjs","index.html","style.css",
+    "app.mjs","art.mjs","assets-pack.mjs","catalog.mjs","coloring-art.mjs","coloring.mjs","index.html","style.css","visual-qa.html","wardrobe-vector.mjs",
   ]);
   for (const file of files) reviewSource(await readFile("site/"+file,"utf8"),file==="assets-pack.mjs");
 });

@@ -28,4 +28,4 @@ test("shuffle preserves items and source", () => {
   assert.deepEqual(a, [1, 2, 3, 4]);
 });
 
-test("all wardrobe choices render",()=>{assert.equal(Object.keys(wardrobe).length,8);for(const [k,g] of Object.entries(wardrobe))for(let i=0;i<g.values.length;i++){const s=portrait(characters[0],{...outfit(characters[0]),[k]:i});assert.match(s,/data-layer="face"/);assert.match(s,/data:image\/webp;base64,/);assert.doesNotMatch(s,/undefined/)}});
+test("all wardrobe choices render",()=>{assert.equal(Object.keys(wardrobe).length,8);for(const [k,g] of Object.entries(wardrobe))for(let i=0;i<g.values.length;i++){const s=portrait(characters[0],{...outfit(characters[0]),[k]:i});assert.match(s,/data-layer="face"/);assert.match(s,/<path\b/);assert.doesNotMatch(s,/<image\b/);assert.doesNotMatch(s,/undefined/)}});
