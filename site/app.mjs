@@ -1,0 +1,18 @@
+import {makeDeck,start,flip,conceal,completed} from './memory.mjs';
+const icons=[
+['มงกุฎ','<path d="M13 52L7 20 27 34 40 10 53 34 73 20 67 52Z" fill="#d9a953"/><path d="M15 60H65" stroke="#946b38" stroke-width="6"/><circle cx="40" cy="38" r="5" fill="#9b67ac"/>'],
+['แอปเปิล','<path d="M40 27C12 8 2 39 18 62Q28 75 40 66Q52 75 62 62C78 39 68 8 40 27Z" fill="#cb5964"/><path d="M40 28Q39 13 47 7" stroke="#79513d" stroke-width="5" fill="none"/><path d="M43 18Q61 4 68 18Q56 30 43 18Z" fill="#82a279"/>'],
+['รองเท้าแก้ว','<path d="M14 17L33 20Q28 46 46 48L70 53Q79 61 65 66H34L25 49 20 68H12L13 42Q8 31 14 17Z" fill="#9dcad7" stroke="#618ca3" stroke-width="3"/>'],
+['ดอกกุหลาบ','<path d="M40 37V72M40 60Q18 38 12 56Q24 68 40 63M40 57Q62 39 69 50Q60 64 40 63" stroke="#6c986d" stroke-width="4" fill="#a6bd8c"/><path d="M40 44C7 32 15 9 30 17C32 4 48 4 50 17C69 8 75 32 40 44Z" fill="#c95d86"/>'],
+['ดาว','<path d="M40 6L50 30 76 32 56 49 62 75 40 61 18 75 24 49 4 32 30 30Z" fill="#e5b85c" stroke="#ac813c" stroke-width="2"/>'],
+['เกล็ดหิมะ','<g stroke="#79aac6" stroke-width="5" stroke-linecap="round"><path d="M40 6V74M11 23L69 57M11 57L69 23M31 13L40 23 49 13M31 67L40 57 49 67M12 34L26 32 21 18M59 62L54 48 68 46M12 46L26 48 21 62M59 18L54 32 68 34"/></g>'],
+['หนังสือนิทาน','<path d="M7 15Q25 9 40 23Q55 9 73 15V66Q55 60 40 71Q25 60 7 66Z" fill="#b68fc7" stroke="#79588b" stroke-width="3"/><path d="M40 23V71M14 29Q25 26 32 32M48 32Q60 26 66 29" stroke="#fff2df" stroke-width="3" fill="none"/>'],
+['กุญแจ','<circle cx="25" cy="25" r="14" fill="none" stroke="#c79a4c" stroke-width="9"/><path d="M35 35L67 67M56 56L64 48M63 63L71 55" stroke="#c79a4c" stroke-width="9" stroke-linecap="round"/>']
+];
+const board=document.querySelector('#board'), status=document.querySelector('#status'), score=document.querySelector('#score'), difficulty=document.querySelector('#difficulty'), stars=document.querySelector('#stars');
+let total=0;try{total=Math.max(0,Number(localStorage.getItem('kk-stars'))||0)}catch{}stars.textContent=total;
+let state,timer;
+function reset(){clearTimeout(timer);state=start(makeDeck(icons.slice(0,Number(difficulty.value)).map((_,i)=>i)));status.textContent='เปิดไพ่สองใบเพื่อค้นหาคู่ที่เหมือนกัน';render();}
+function render(){score.textContent=state.matched.length/2+' / '+state.deck.length/2+' คู่'; if(board.children.length!==state.deck.length){board.replaceChildren(...state.deck.map((_,i)=>{const b=document.createElement('button');b.type='button';b.addEventListener('click',()=>choose(i));return b;}));} [...board.children].forEach((b,i)=>{const matched=state.matched.includes(i),open=state.open.includes(i),visible=matched||open,icon=icons[state.deck[i]];b.className='card'+(matched?' matched':open?' open':'');b.disabled=matched||open||state.open.length===2;b.setAttribute('aria-label','ไพ่ '+(i+1)+(visible?' '+icon[0]:' ยังไม่เปิด')+(matched?' จับคู่แล้ว':''));b.innerHTML=visible?'<svg aria-hidden="true" viewBox="0 0 80 80">'+icon[1]+'</svg>':'<span class="back" aria-hidden="true">✧</span>';});}
+function choose(i){const before=state;state=flip(state,i);if(before===state)return;if(state.matched.length>before.matched.length){total+=1;stars.textContent=total;try{localStorage.setItem('kk-stars',String(total))}catch{}status.textContent=completed(state)?'ยอดเยี่ยม! ค้นพบสมบัติครบแล้ว':'ถูกต้อง! ได้รับดาวหนึ่งดวง';}else if(state.open.length===2){status.textContent='ลองอีกครั้งนะ';timer=setTimeout(()=>{state=conceal(state);status.textContent='เลือกไพ่คู่ต่อไป';render()},850);}else{status.textContent='เลือกไพ่อีกหนึ่งใบ';}render();}
+difficulty.addEventListener('change',reset);document.querySelector('#restart').addEventListener('click',reset);reset();
