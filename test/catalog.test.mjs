@@ -9,19 +9,19 @@ import {
   portrait,
   shuffle, wardrobe, outfit,
 } from "../site/catalog.mjs";
-test("catalog has 12 unique characters and 10 unique games", () => {
-  assert.equal(new Set(characters.map((c) => c.name)).size, 12);
+test("catalog has 16 unique characters and 10 unique games", () => {
+  assert.equal(new Set(characters.map((c) => c.name)).size, 16);
   assert.equal(new Set(games.map((g) => g.id)).size, 10);
   characters.forEach((c) => assert.ok(portrait(c).includes("<svg")));
 });
-test("questions contain exactly one correct answer, including zero subtraction", () => {
+test("questions contain exactly one correct answer, with addition only", () => {
   for (const mode of ["count", "math", "pattern"])
     for (let r = 0; r < 20; r++) {
       const q = question(mode, r, () => 0.5);
       assert.equal(q.choices.filter((v) => v === q.answer).length, 1);
       assert.equal(new Set(q.choices).size, 3);
     }
-  assert.equal(question("math", 1, () => 0).answer, 0);
+  assert.equal(question("math", 1, () => 0).answer, 2);
 });
 test("maze is reachable and walls block movement", () => {
   let p = { x: 1, y: 1 };

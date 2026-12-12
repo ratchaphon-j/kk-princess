@@ -8,6 +8,7 @@ test("publish artifact contains only reviewed static files and no remote service
     "art.mjs",
     "assets-pack.mjs",
     "catalog.mjs",
+    "coloring.mjs",
     "index.html",
     "style.css",
   ]);

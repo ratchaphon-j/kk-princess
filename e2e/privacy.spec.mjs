@@ -18,7 +18,7 @@ test("no external runtime traffic and storage denial is safe", async ({
     });
   });
   await page.goto("./");
-  await page.locator(".game-card").nth(8).click();
+  await page.locator('[data-game="catch"]').click();
   for (let i = 0; i < 5; i++)
     await page.getByRole("button", { name: "เก็บดาว", exact: true }).click();
   await expect(page.locator("#stars")).toHaveText("5");

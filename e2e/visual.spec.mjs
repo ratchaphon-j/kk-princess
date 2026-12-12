@@ -10,8 +10,7 @@ test("visual review and reduced motion", async ({ page }, info) => {
     path: "test-results/" + info.project.name + "-home.png",
     fullPage: true,
   });
-  await page.locator(".game-card").first().click();
-  await page.screenshot({
-    path: "test-results/" + info.project.name + "-game.png",
-  });
+  await page.locator('[data-game="dress"]').click();
+  await page.screenshot({path:"test-results/"+info.project.name+"-game.png"});
+  await page.locator("#close").click();await page.locator('[data-game="color"]').click();await expect(page.locator("#status")).toContainText("เลือกสีแล้ว");await page.screenshot({path:"test-results/"+info.project.name+"-color.png"});
 });
