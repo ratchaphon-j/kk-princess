@@ -5,7 +5,7 @@ import {
   shuffle,
   question,
   maze,
-  move,
+  move, wardrobe, outfit,
 } from "./catalog.mjs";
 import { makeDeck, start, flip, conceal, completed } from "./memory.mjs";
 const $ = (s) => document.querySelector(s),
@@ -24,8 +24,7 @@ let selected = 0,
   pos,
   sequence,
   inputIndex = 0,
-  dressColor,
-  flower = false;
+  dressState, dressCategory = 'dress';
 try {
   total = Math.min(
     999999,
@@ -87,6 +86,8 @@ characters.forEach((c) => {
   $("#characters").append(b);
 });
 select(0);
+$("#dress-shortcut").onclick=()=>open("dress");
+const nick=$("#nickname");try{nick.value=localStorage.getItem("kk-nickname")||""}catch{}function greet(){$("#greeting").textContent=nick.value.trim()?"สวัสดี "+nick.value.trim():"สวัสดี เจ้าหญิงน้อย";}nick.oninput=()=>{try{localStorage.setItem("kk-nickname",nick.value.trim())}catch{}greet()};greet();
 games.forEach((g, i) => {
   const b = button("", () => open(g.id), "game-card");
   b.innerHTML =
@@ -101,7 +102,7 @@ games.forEach((g, i) => {
     "</small><h3>" +
     g.name +
     '</h3><span class="arrow">↗</span></div>';
-  $("#game-list").append(b);
+  b.dataset.game=g.id; $("#game-list").append(b);
 });
 $("#sound").onclick = () => {
   sound = !sound;
@@ -134,14 +135,14 @@ const help = {
   sequence: "ดูแสงให้จบ แล้วแตะตามลำดับ",
   order: "แตะตัวเลขจากน้อยไปมาก",
   maze: "ใช้ปุ่มลูกศรพาเจ้าหญิงไปถึงปราสาท",
-  catch: "แตะดาวให้ครบ 8 ดวง ไม่จำกัดเวลา",
-  dress: "เลือกชุดและเครื่องประดับ แล้วบันทึกสไตล์",
+  catch: "แตะดาวให้ครบ 5 ดวง ไม่จำกัดเวลา",
+  dress: "แต่งตัวได้ 8 หมวด ไม่มีคำตอบผิด",
 };
 function open(id) {
   mode = id;
   $("#play-title").textContent = games.find((g) => g.id === id).name;
   $("#help").textContent = help[id];
-  dialog.showModal();
+  dialog.classList.toggle("wide-dress",id==="dress"); dialog.showModal();
   reset();
 }
 function reset() {
@@ -163,7 +164,7 @@ dialog.addEventListener("close", () => {
 function advance() {
   tone();
   round++;
-  if (round === 5) finish();
+  if (round === 3) finish();
   else {
     say("ถูกต้อง! เก่งมากเลย");
     render();
@@ -180,12 +181,12 @@ function answer(ok) {
 function render() {
   board.replaceChildren();
   $("#progress").textContent =
-    characters[selected].name + " · " + Math.min(round + 1, 5) + " / 5";
+    characters[selected].name + " · " + Math.min(round + 1, 3) + " / 3";
   if (["count", "math", "pattern"].includes(mode)) {
     const q = question(mode, round),
       p = document.createElement("div");
     p.className = "question";
-    p.textContent = q.prompt;
+    p.textContent = q.prompt; if(mode==="math"){const nums=q.prompt.match(/\d+/g);const vis=document.createElement("div");vis.className="math-visual";vis.textContent="🍎 ".repeat(Number(nums[0]))+(q.prompt.includes("−")?" − ":" + ")+"🍎 ".repeat(Number(nums[1]));board.append(vis);}
     board.append(p);
     const opts = document.createElement("div");
     opts.className = "options";
@@ -195,13 +196,13 @@ function render() {
     board.append(opts);
   }
   if (mode === "memory") {
-    state = start(makeDeck(shuffle(characters.map((c) => c.id)).slice(0, 6)));
+    state = start(makeDeck(shuffle(characters.map((c) => c.id)).slice(0, 2)));
     memory();
   }
   if (mode === "odd") {
     board.className = "flower-grid";
-    const odd = Math.floor(Math.random() * 12);
-    for (let i = 0; i < 12; i++) {
+    const odd = Math.floor(Math.random() * 4);
+    for (let i = 0; i < 4; i++) {
       const b = button(i === odd ? "🌼" : "🌸", () => answer(i === odd));
       b.setAttribute("aria-label", i === odd ? "ดอกไม้สีเหลือง" : "ดอกไม้สีชมพู");
       board.append(b);
@@ -210,7 +211,7 @@ function render() {
   if (mode === "order") {
     inputIndex = 1;
     board.className = "flower-grid";
-    shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).forEach((n) => {
+    shuffle([1, 2, 3, 4, 5]).forEach((n) => {
       const b = button(String(n), () => {
         if (won) return;
         if (n === inputIndex) {
@@ -218,7 +219,7 @@ function render() {
           b.disabled = true;
           inputIndex++;
           say("ต่อไปเลข " + inputIndex);
-          if (inputIndex === 10) finish();
+          if (inputIndex === 6) finish();
         } else {
           say("ลองเลขที่น้อยที่สุดที่เหลืออยู่นะ");
           tone(false);
@@ -226,10 +227,10 @@ function render() {
       });
       board.append(b);
     });
-    $("#progress").textContent = "เรียงตัวเลข 1 ถึง 9";
+    $("#progress").textContent = "เรียงตัวเลข 1 ถึง 5";
   }
   if (mode === "sequence") {
-    sequence = Array.from({ length: 3 + round }, () =>
+    sequence = Array.from({ length: 2 + (round === 2 ? 1 : 0) }, () =>
       Math.floor(Math.random() * 4),
     );
     inputIndex = 0;
@@ -272,15 +273,15 @@ function render() {
   if (mode === "catch") {
     inputIndex = 0;
     board.className = "catch-board";
-    $("#progress").textContent = "เก็บดาว 0 / 8";
+    $("#progress").textContent = "เก็บดาว 0 / 5";
     const star = button(
       "★",
       () => {
         if (won) return;
         tone();
         inputIndex++;
-        $("#progress").textContent = "เก็บดาว " + inputIndex + " / 8";
-        if (inputIndex === 8) {
+        $("#progress").textContent = "เก็บดาว " + inputIndex + " / 5";
+        if (inputIndex === 5) {
           star.remove();
           finish();
         } else locate();
@@ -296,8 +297,8 @@ function render() {
     locate();
   }
   if (mode === "dress") {
-    dressColor = characters[selected].color;
-    flower = false;
+    dressState = outfit(characters[selected]);
+    dressCategory = 'dress';
     drawDress();
     $("#progress").textContent = "สร้างสรรค์สไตล์ของตัวเอง";
   }
@@ -328,7 +329,7 @@ function memory() {
       },
       "memory-card" + (visible ? " revealed" : ""),
     );
-    b.innerHTML = visible ? portrait(characters[id]) : "✧";
+    b.innerHTML = visible ? portrait(characters[id])+"<small>"+characters[id].name+"</small>" : "✧";
     b.setAttribute(
       "aria-label",
       "ไพ่ " + (i + 1) + (visible ? " " + characters[id].name : ""),
@@ -337,7 +338,7 @@ function memory() {
     board.append(b);
   });
   $("#progress").textContent =
-    state.matched.length / 2 + " / 6 คู่ · " + state.moves + " ครั้ง";
+    state.matched.length / 2 + " / " + state.deck.length/2 + " คู่ · " + state.moves + " ครั้ง";
 }
 function showSequence() {
   locked = true;
@@ -381,7 +382,7 @@ function drawMaze() {
   );
   grid.setAttribute(
     "aria-label",
-    "เจ้าหญิงแถว " + pos.y + " คอลัมน์ " + pos.x + " ปราสาทแถว 5 คอลัมน์ 5",
+    "เจ้าหญิงแถว " + pos.y + " คอลัมน์ " + pos.x + " ปราสาทแถว 3 คอลัมน์ 3",
   );
   board.append(grid);
   const controls = document.createElement("div");
@@ -407,54 +408,17 @@ document.addEventListener("keydown", (e) => {
     step(...d);
   }
 });
-function drawDress() {
-  board.replaceChildren();
-  const preview = document.createElement("div");
-  preview.className = "dress-preview";
-  preview.innerHTML = portrait(
-    { ...characters[selected], color: dressColor },
-    flower,
-  );
-  board.append(preview);
-  const options = document.createElement("div");
-  options.className = "options";
-  characters.slice(0, 6).forEach((c) => {
-    const b = button(c.name, () => {
-      dressColor = c.color;
-      drawDress();
-    });
-    b.style.borderColor = c.color;
-    b.setAttribute("aria-pressed", String(dressColor === c.color));
-    options.append(b);
-  });
-  board.append(options);
-  board.append(
-    button("♕ มงกุฎ", () => {
-      flower = false;
-      drawDress();
-    }),
-    button("❀ ดอกไม้", () => {
-      flower = true;
-      drawDress();
-    }),
-    button(
-      "บันทึกสไตล์ SVG",
-      () => {
-        const svg = portrait(
-          { ...characters[selected], color: dressColor },
-          flower,
-        ).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
-        const url = URL.createObjectURL(
-          new Blob([svg], { type: "image/svg+xml" }),
-        );
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "kk-princess-style.svg";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        finish();
-      },
-      "primary",
-    ),
-  );
+
+function drawDress(){
+ board.className="dress-studio";board.replaceChildren();
+ const preview=document.createElement("div");preview.className="dress-preview";preview.innerHTML=portrait(characters[selected],dressState);
+ const panel=document.createElement("div");panel.className="wardrobe";
+ const tabs=document.createElement("div");tabs.className="wardrobe-tabs";
+ for(const [key,group] of Object.entries(wardrobe)){const b=button(group.label,()=>{dressCategory=key;drawDress()},"wardrobe-tab");b.setAttribute("aria-pressed",String(dressCategory===key));tabs.append(b)}
+ panel.append(tabs);
+ const options=document.createElement("div");options.className="wardrobe-options";
+ wardrobe[dressCategory].values.forEach((name,i)=>{const b=button("",()=>{dressState={...dressState,[dressCategory]:i};drawDress()},"wardrobe-option");b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",String(dressState[dressCategory]===i));b.innerHTML=portrait(characters[selected],{...dressState,[dressCategory]:i})+"<span>"+name+"</span>";options.append(b)});
+ panel.append(options);
+ const actions=document.createElement("div");actions.className="dress-actions";
+ actions.append(button("สุ่มชุดวิเศษ",()=>{for(const [k,g] of Object.entries(wardrobe))dressState[k]=Math.floor(Math.random()*g.values.length);drawDress()}),button("บันทึกชุดสวย",()=>{const url=URL.createObjectURL(new Blob([portrait(characters[selected],dressState)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="kk-princess-style.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say("สวยมาก! บันทึกชุดแล้ว");if(!won){won=true;total+=5;save();tone()}},"primary"));panel.append(actions);board.append(preview,panel);
 }
