@@ -695,3 +695,14 @@ dialog{background:#fff9ef;border:2px solid #e1c197;box-shadow:0 20px 65px #4c2b4
 .options .choice .illustrated-symbol,.flower-grid .choice .illustrated-symbol{width:55px;height:55px;display:block;margin:auto}.flower-grid .choice{min-height:78px}.music-pad{display:flex;align-items:center;justify-content:center;gap:8px;color:#4b344f!important}.music-pad svg{width:43px;height:43px}.maze span{overflow:hidden;background:#f9ecd5}.maze .wall{background:#a7c7a0}.maze span svg{width:90%;height:90%;max-height:58px}.maze span svg.illustrated-symbol{width:65%;height:65%}.catch-board{background:radial-gradient(circle at 15% 18%,#fff4bd 0 7%,transparent 8%),linear-gradient(#e3d7f0,#fae7d2 70%,#c5d8ac)}.falling-star{border:1px solid #edd19a;background:#fff9e6;border-radius:50%;padding:6px;box-shadow:0 4px 10px #af8c6335}.falling-star svg{display:block;width:100%;height:100%}
 .dress-preview{background:#fff8ed;border:1px solid #dfba7c;box-shadow:0 6px 16px #a77d7530}.dress-preview svg{border-radius:14px}.wardrobe-tab{background:#fffaf1;border-color:#e2cebb}.wardrobe-option{background:#fffaf2;border-color:#e4d2bd;box-shadow:0 2px 0 #ebdac8}.wardrobe-option svg{max-height:125px}.wardrobe-options{gap:9px}.wardrobe-option[aria-pressed=true]{border-color:#ab6796;background:#fbe0ef}.wardrobe-tab[aria-pressed=true]{background:#f9e0ef}.dress-actions .primary{background:#99517f}
 @media(max-width:600px){.storybook{min-height:340px}.storybook #hero-princess{width:72%;max-width:250px;margin-bottom:35px}.book-label{font-size:15px}.character strong{font-size:12px}.game-art{height:115px}.game-copy h3{font-size:15px}.game-copy{min-height:75px}.wardrobe-option svg{max-height:100px}.music-pad{gap:4px}.music-pad svg{width:32px;height:32px}.dress-preview svg{max-height:260px}.hero{gap:22px}}
+
+/* Storybook raster artwork, actual approved asset layers. */
+.storybook{background:#f8deca;min-height:440px;border:2px solid #d8af75}
+#hero-princess{max-width:360px;padding:0;margin:12px 0 42px}
+#hero-princess svg{border-radius:16px}
+.game-art>svg{width:75%;height:90%;padding:10px;filter:drop-shadow(0 5px 5px #8d52742b)}
+.character svg{aspect-ratio:420/640}.character{padding:6px;border:1px solid #e6c7a7;background:#fff9ed}
+.wardrobe-option svg{max-height:125px}.reward-picture{grid-column:1/-1;display:flex;justify-content:center;width:100%}
+.reward-picture svg{height:100px;width:auto;border-radius:12px}.catch-board .reward-picture{position:absolute;top:35px;left:0}.catch-board .replay{z-index:2}
+.dress-preview svg{max-height:540px}.wardrobe-options{max-height:380px;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:600px){.storybook{min-height:340px}.storybook #hero-princess{width:78%;max-width:270px}.wardrobe-options{max-height:270px}.dress-preview svg{max-height:300px}.game-art>svg{padding:6px}.reward-picture svg{height:85px}}
