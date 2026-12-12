@@ -5,6 +5,7 @@ test("publish artifact contains only reviewed static files and no remote service
   const files = await readdir("site");
   assert.deepEqual(files.sort(), [
     "app.mjs",
+    "art.mjs",
     "catalog.mjs",
     "index.html",
     "style.css",

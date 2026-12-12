@@ -1,3 +1,4 @@
+import { symbol, gameIllustration } from "./art.mjs";
 import {
   characters,
   games,
@@ -93,9 +94,7 @@ games.forEach((g, i) => {
   b.innerHTML =
     '<div class="game-art art-' +
     i +
-    '"><span>' +
-    g.icon +
-    "</span><small>" +
+    '">' + gameIllustration(g.id) + '<small>' +
     String(i + 1).padStart(2, "0") +
     '</small></div><div class="game-copy"><small>' +
     g.skill +
@@ -186,13 +185,14 @@ function render() {
     const q = question(mode, round),
       p = document.createElement("div");
     p.className = "question";
-    p.textContent = q.prompt; if(mode==="math"){const nums=q.prompt.match(/\d+/g);const vis=document.createElement("div");vis.className="math-visual";vis.textContent="🍎 ".repeat(Number(nums[0]))+(q.prompt.includes("−")?" − ":" + ")+"🍎 ".repeat(Number(nums[1]));board.append(vis);}
+    p.textContent = q.prompt;
+    const tokens={"★":"star","🌸":"pink","💎":"gem","🌙":"moon"};
+    if(mode==="count"||mode==="pattern"){p.classList.add("picture-question");p.setAttribute("aria-label",q.prompt);p.innerHTML=Array.from(q.prompt).map(t=>tokens[t]?'<span class="picture-token">'+symbol(tokens[t])+'<span class="sr-only">'+t+'</span></span>':t==="?"?'<span class="missing-token">?</span>':"").join("");}
+    if(mode==="math"){const nums=q.prompt.match(/\d+/g);const vis=document.createElement("div");vis.className="math-visual picture-question";vis.innerHTML=symbol("apple").repeat(Number(nums[0]))+(q.prompt.includes("−")?" − ":" + ")+symbol("apple").repeat(Number(nums[1]));board.append(vis);}
     board.append(p);
     const opts = document.createElement("div");
     opts.className = "options";
-    q.choices.forEach((v) =>
-      opts.append(button(String(v), () => answer(v === q.answer))),
-    );
+    q.choices.forEach(v=>{const b=button(String(v),()=>answer(v===q.answer));if(tokens[v]){b.setAttribute("aria-label",String(v));b.innerHTML=symbol(tokens[v])}opts.append(b)});
     board.append(opts);
   }
   if (mode === "memory") {
@@ -204,7 +204,7 @@ function render() {
     const odd = Math.floor(Math.random() * 4);
     for (let i = 0; i < 4; i++) {
       const b = button(i === odd ? "🌼" : "🌸", () => answer(i === odd));
-      b.setAttribute("aria-label", i === odd ? "ดอกไม้สีเหลือง" : "ดอกไม้สีชมพู");
+      b.setAttribute("aria-label", i === odd ? "ดอกไม้สีเหลือง" : "ดอกไม้สีชมพู"); b.innerHTML=symbol(i===odd?"yellow":"pink");
       board.append(b);
     }
   }
@@ -248,7 +248,7 @@ function render() {
           showSequence();
         }
       });
-      b.style.background = c;
+      b.style.background = c; b.classList.add("music-pad"); b.innerHTML=symbol("music")+"<span>"+b.textContent+"</span>";
       board.append(b);
     });
     board.append(
@@ -288,7 +288,7 @@ function render() {
       },
       "falling-star",
     );
-    star.setAttribute("aria-label", "เก็บดาว");
+    star.setAttribute("aria-label", "เก็บดาว"); star.innerHTML=symbol("star");
     const locate = () => {
       star.style.left = 8 + Math.random() * 65 + "%";
       star.style.top = 8 + Math.random() * 60 + "%";
@@ -329,7 +329,7 @@ function memory() {
       },
       "memory-card" + (visible ? " revealed" : ""),
     );
-    b.innerHTML = visible ? portrait(characters[id])+"<small>"+characters[id].name+"</small>" : "✧";
+    b.innerHTML = visible ? portrait(characters[id])+"<small>"+characters[id].name+"</small>" : symbol("memory");
     b.setAttribute(
       "aria-label",
       "ไพ่ " + (i + 1) + (visible ? " " + characters[id].name : ""),
@@ -375,8 +375,7 @@ function drawMaze() {
     [...row].forEach((cell, x) => {
       const s = document.createElement("span");
       s.className = cell === "#" ? "wall" : "path";
-      s.textContent =
-        pos.x === x && pos.y === y ? "♕" : cell === "G" ? "♜" : "";
+      s.innerHTML = pos.x===x&&pos.y===y?portrait(characters[selected]):cell==="G"?symbol("castle"):cell==="#"?symbol("pink"):"";
       grid.append(s);
     }),
   );
