@@ -15,7 +15,7 @@ test("V3.3: 64 unique approved-reference and garment assets",()=>{
 });
 test("independent wardrobe variants remain distinct; no missing layers",()=>{
  const o=outfit(characters[0]);
- for(const [key,group] of Object.entries(wardrobe)){const v=group.values.map((_,i)=>portrait(characters[0],{...o,[key]:i}));assert.equal(new Set(v).size,v.length,key);}
+ for(const [key,group] of Object.entries(wardrobe)){const v=group.values.map((_,i)=>portrait(characters[0],{...o,[key]:i}).replace(/kk\d+-kk-/g,"kk-"));assert.equal(new Set(v).size,v.length,key);}
  for(const c of characters)for(let style=0;style<5;style++)for(let h=0;h<18;h++){const s=portrait(c,{...outfit(c),style,head:h});assert.doesNotMatch(s.replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g,''),/undefined|NaN/);}
 });
 
