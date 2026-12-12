@@ -23,7 +23,15 @@ export const wardrobe={
  scene:{label:"ฉากหลัง",values:["ระเบียงปราสาท","ห้องบอลรูม","ป่าวิเศษ","สวนดอกไม้","ราตรี","ป่าใหญ่","สนามกีฬาสี","คริสต์มาส","ลอยกระทง"]},
  skin:{label:"สีผิว",values:["ตามภาพ","โทนอุ่น","โทนเข้ม","โทนอ่อน"]}
 };
-export function outfit(c){const i=c.id;return {style:0,hair:0,head:i>=12?6+i-12:i%5,dress:i,necklace:i===12||i===14?4:1,shoes:i>=12?5+i-12:i%5,scene:i>=12?5+i-12:i%5,skin:0}}
+// Explicit theme presets; indexes refer to existing wardrobe assets.
+// Keep IDs stable for saved selections and existing tests.
+export const themePresets = [
+ [1,1,0,0], [2,1,2,3], [0,2,2,3], [0,2,3,4],
+ [2,3,2,3], [0,1,1,1], [0,0,1,1], [2,2,4,2],
+ [1,3,2,3], [2,1,0,1], [0,2,4,4], [0,0,3,1],
+ [6,4,5,5], [7,2,6,6], [8,4,7,7], [9,1,8,8],
+];
+export function outfit(c){const i=c.id;const [head,necklace,shoes,scene]=themePresets[i];return {style:0,hair:0,head,dress:i,necklace,shoes,scene,skin:0}}
 export function portrait(c,opts={}) { return drawPortrait(c,{...outfit(c),...opts}); }
 export function shuffle(a) {
   const b = [...a];
