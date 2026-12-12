@@ -3,7 +3,7 @@ export const characters = ["คลาสสิก","กุหลาบ","ลา�
 export const games = [
   ["memory", "สมบัติจับคู่", "ฝึกความจำ", "✦"],
   ["count", "นับดาวบนฟ้า", "เรียนรู้ตัวเลข", "★"],
-  ["math", "ร้านขนมบวกลบ", "คิดคำนวณ", "＋"],
+  ["math", "ร้านขนมนับรวม", "คิดคำนวณ", "＋"],
   ["pattern", "สร้อยสายรุ้ง", "รู้จักแบบแผน", "◈"],
   ["odd", "นักสืบดอกไม้", "สังเกตสิ่งรอบตัว", "❀"],
   ["sequence", "ทำนองวิเศษ", "จำลำดับ", "♫"],
@@ -53,10 +53,4 @@ export function question(mode, round = 0, random = Math.random) {
     choices = [...s];
   }
   return { answer, prompt, choices: shuffle(choices) };
-}
-export const maze = ["#####","#S..#","###.#","#..G#","#####"];
-export function move(p, dx, dy) {
-  const x = p.x + dx,
-    y = p.y + dy;
-  return maze[y]?.[x] && maze[y][x] !== "#" ? { x, y } : p;
 }

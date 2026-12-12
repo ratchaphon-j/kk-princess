@@ -4,8 +4,6 @@ import {
   characters,
   games,
   question,
-  move,
-  maze,
   portrait,
   shuffle, wardrobe, outfit,
 } from "../site/catalog.mjs";
@@ -23,13 +21,7 @@ test("questions contain exactly one correct answer, with addition only", () => {
     }
   assert.equal(question("math", 1, () => 0).answer, 2);
 });
-test("maze is reachable and walls block movement", () => {
-  let p = { x: 1, y: 1 };
-  assert.equal(move(p, -1, 0), p);
-  const path = [[1,0],[1,0],[0,1],[0,1]];
-  for (const d of path) p = move(p, ...d);
-  assert.equal(maze[p.y][p.x], "G");
-});
+test("maze is no longer a playable activity",()=>assert.ok(!games.some(g=>g.id==="maze")));
 test("shuffle preserves items and source", () => {
   const a = [1, 2, 3, 4];
   assert.deepEqual(shuffle(a).sort(), a);

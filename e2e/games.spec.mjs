@@ -10,9 +10,9 @@ test("sequence and local nickname",async({page})=>{await page.locator("#nickname
 
 test("16 coloring pages, 24 colors, fill, brush, undo and PNG export",async({page})=>{
  await open(page,"color");await expect(page.locator(".color-picker option")).toHaveCount(16);await expect(page.locator(".paint-swatch")).toHaveCount(24);
- for(let i=0;i<16;i++){await page.locator(".color-picker").selectOption(String(i));await expect(page.locator("#status")).toContainText("เลือกสีแล้ว")}
- await page.getByRole("button",{name:"พู่กัน",exact:true}).click();const canvas=page.locator(".paint-canvas");await canvas.click({position:{x:35,y:60}});await expect(page.getByRole("button",{name:"ย้อนกลับ",exact:true})).toBeEnabled();
- await page.getByRole("button",{name:"ย้อนกลับ",exact:true}).click();await expect(page.getByRole("button",{name:"ย้อนกลับ",exact:true})).toBeDisabled();
+ for(let i=0;i<16;i++){await page.locator(".color-picker").selectOption(String(i));await expect(page.locator(".paint-canvas")).toHaveAttribute("data-ready","true")}
+ await page.getByRole("button",{name:"พู่กัน",exact:true}).click();const canvas=page.locator(".paint-canvas");await canvas.click({position:{x:35,y:60}});expect(await canvas.evaluate(c=>Array.from(c.getContext("2d").getImageData(0,0,c.width,c.height).data).some((v,i)=>i%4!==3&&v<230))).toBe(true);await expect(page.getByRole("button",{name:"ย้อนกลับ",exact:true})).toBeEnabled();
+ await page.getByRole("button",{name:"ย้อนกลับ",exact:true}).click();await expect(page.getByRole("button",{name:"ย้อนกลับ",exact:true})).toBeDisabled();expect(await canvas.evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.every(v=>v===255))).toBe(true);
  await page.getByRole("button",{name:"ฟ้า",exact:true}).click();await canvas.click({position:{x:20,y:20}});await expect(page.getByRole("button",{name:"ย้อนกลับ",exact:true})).toBeEnabled();
  const d=page.waitForEvent("download");await page.getByRole("button",{name:"บันทึกภาพ PNG"}).click();expect((await d).suggestedFilename()).toBe("kk-coloring-16.png");await expect(page.locator("#stars")).toHaveText("5");
 });

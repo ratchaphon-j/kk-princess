@@ -6,8 +6,7 @@ import {
   portrait,
   shuffle,
   question,
-  maze,
-  move, wardrobe, outfit,
+  wardrobe, outfit,
 } from "./catalog.mjs?v=3.1";
 import { makeDeck, start, flip, conceal, completed } from "./memory.mjs";
 const $ = (s) => document.querySelector(s),
@@ -23,7 +22,6 @@ let selected = 0,
   state,
   locked = false,
   won = false,
-  pos,
   sequence,
   inputIndex = 0,
   dressState, dressHistory=[], dressCategory = 'dress';
@@ -360,52 +358,6 @@ function showSequence() {
     600 + sequence.length * 750,
   );
 }
-function step(dx, dy) {
-  if (won || mode !== "maze") return;
-  pos = move(pos, dx, dy);
-  drawMaze();
-  if (maze[pos.y][pos.x] === "G") finish();
-}
-function drawMaze() {
-  board.replaceChildren();
-  const grid = document.createElement("div");
-  grid.className = "maze";
-  maze.forEach((row, y) =>
-    [...row].forEach((cell, x) => {
-      const s = document.createElement("span");
-      s.className = cell === "#" ? "wall" : "path";
-      s.innerHTML = pos.x===x&&pos.y===y?portrait(characters[selected]):cell==="G"?symbol("castle"):cell==="#"?symbol("pink"):"";
-      grid.append(s);
-    }),
-  );
-  grid.setAttribute(
-    "aria-label",
-    "เจ้าหญิงแถว " + pos.y + " คอลัมน์ " + pos.x + " ปราสาทแถว 3 คอลัมน์ 3",
-  );
-  board.append(grid);
-  const controls = document.createElement("div");
-  controls.className = "directions";
-  [
-    ["←", -1, 0],
-    ["↑", 0, -1],
-    ["↓", 0, 1],
-    ["→", 1, 0],
-  ].forEach(([t, x, y]) => controls.append(button(t, () => step(x, y))));
-  board.append(controls);
-}
-document.addEventListener("keydown", (e) => {
-  if (!dialog.open || mode !== "maze") return;
-  const d = {
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowUp: [0, -1],
-    ArrowDown: [0, 1],
-  }[e.key];
-  if (d) {
-    e.preventDefault();
-    step(...d);
-  }
-});
 
 function drawDress(){
  board.className="dress-studio";board.replaceChildren();
